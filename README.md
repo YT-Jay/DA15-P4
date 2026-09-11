@@ -1,12 +1,15 @@
 # DA15-P4
 
-코드잇 데이터 분석 15기 Part 4 팀 프로젝트 / 익명 SNS 서비스 앱 이용패턴 분석
+코드잇 데이터 분석 15기 Part 4 프로젝트 5팀의 공동 분석 레포
+
+Service DB와 행동 로그를 기반으로 공통 데이터마트를 구축하고 Git/GitHub로 팀 분석 코드를 관리
+익명 SNS 서비스 앱 이용패턴을 분석
 
 ## 현재 상태
 
 이 브랜치는 팀 작업용 구조와 문서 및 노트북 틀을 준비한 상태
 실제 전처리 · 마트 구축 · 데이터 검증 · 분석은 아직 포함하지 않음
-마트 이름 6개는 팀원이 제시한 구성을 사용하며 열과 키 및 담당자는 팀 확인 후 작성
+마트 6개의 한 행 기준과 주요 입력 및 목적은 명세에 반영 · 실제 연결 열과 출력 열 및 담당자는 확인 후 작성
 
 ## 구조
 
@@ -31,6 +34,9 @@ DA15-P4/
 └─ submission/
    └─ DA15-P4_final.ipynb
 ```
+
+docs/는 데이터마트 명세와 전처리 기준, notebooks/는 마트 생성과 검증, sql/는 SQL 코드, submission/은 최종 단일 코랩을 관리
+자세한 마트 정의는 [마트 명세](docs/mart_spec.md), 처리 기준은 [전처리 규칙](docs/preprocessing_rules.md)을 참고
 
 SQL 담당자가 실제 코드를 추가할 때 sql/마트명/ 아래에 배치
 노트북 앞 번호는 정렬용이며 실행 의존 순서는 아님
@@ -108,33 +114,3 @@ submission/DA15-P4_final.ipynb 하나에 환경 준비부터 전처리 · EDA ·
 SQL 실행 엔진과 MySQL 문법 변환은 실제 코드로 시험한 후 결정 · 아직 DuckDB 등 설치 없음
 마지막에는 새 코랩 실행 환경에서 전체 실행과 원래 마트 대비 결과 비교 필요
 현재 제출 파일은 목차 틀이며 실행이나 제출 가능한 완성본이 아님
-
-
-
-
-========================================================================================================
-
-
-# Codeit High Project - Team 5
-
-Codeit 고급 데이터 분석 프로젝트 5팀의 공동 분석 Repository입니다.
-
-Service DB와 행동 로그를 기반으로 공통 데이터마트를 구축하고, Git/GitHub를 통해 팀 단위로 분석 코드를 관리합니다.
-
-## Data Marts
-
-1. `dim_user`
-2. `bridge_session_user`
-3. `user_daily_behavior`
-4. `hackle_user_event`
-5. `payment_event`
-6. `dim_question`
-
-자세한 Mart 정의는 `docs/mart_spec.md`를 참고합니다.
-
-## Repository Structure
-
-```text
-docs/       데이터마트 및 전처리 기준
-notebooks/  데이터마트 생성 및 검증 Notebook
-sql/        데이터마트 생성에 사용하는 SQL
