@@ -216,3 +216,27 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Team data stays outside Git
+/data/
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.arrow
+*.xlsx
+*.xls
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+*.sql.zip
+*.bak
+.env
+.env.*
+!.env.example
+.vscode/
+*.pem
+*.key
+*.log
