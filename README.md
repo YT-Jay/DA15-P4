@@ -64,12 +64,9 @@ SQLTools 접속 설정이나 Python의 환경변수 읽기는 실제 사용 시 
 
 ### SQLTools 연결과 SQL 실행
 
-이 프로젝트 폴더 전체를 연 뒤 왼쪽 SQLTools에서 저장된 Bootcamp Local MySQL 연결 선택
-해당 연결이 없으면 각자 로컬 MySQL 연결을 SQLTools에서 등록하고 같은 이름으로 저장
-비밀번호 입력 요청이 나오면 VS Code에서만 입력
-SQL 파일을 열고 한 문장을 선택한 뒤 실행
-조회 결과는 표로 표시되며 연결 목록이 비어 있으면 프로젝트 폴더와 연결 등록 여부부터 확인
-개인 .vscode/settings.json은 공유하지 않음
+My ex)
+VS Code에서 SQLTools 선택 -> Local MySQL 연결 후 진행
+
 원본 votes · hackle을 보존하며 결과 스키마와 실제 생성 순서는 팀 확인 후 사용
 SQL 업로드는 DB 실행과 별개이며 이 초기 구조에는 자동 실행 기능 없음
 
