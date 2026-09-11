@@ -29,3 +29,82 @@ SQL 엔진 또는 Python 패키지:
 
 사용자 ID와 날짜를 다른 테이블의 사건 연결 키로 자동 가정하지 않음
 마트를 합칠 때는 한 행 기준과 관계를 먼저 확인
+
+
+
+==============================================================================================================
+
+
+# Data Mart Specification
+
+Service DB와 Hackle 행동 로그를 분석하기 위한 6개의 공통 데이터마트를 구축.
+
+## 1. dim_user
+
+- Grain: 사용자 1명
+- 주요 Source Table
+  - accounts_user
+  - accounts_group
+  - accounts_school
+
+사용자의 기본 정보와 현재 학급·학교 정보를 연결.
+
+---
+
+## 2. bridge_session_user
+
+- Grain: Hackle Session 1개
+- 주요 Source Table
+  - hackle_properties
+  - accounts_user
+  - hackle_events (Session coverage 검증)
+
+Hackle session_id와 Service DB user_id의 연결 관계를 정의.
+
+---
+
+## 3. user_daily_behavior
+
+- Grain: 사용자 1명 × 날짜 1일
+- 주요 Source Table
+  - polls_questionset
+  - accounts_userquestionrecord
+  - accounts_friendrequest
+  - accounts_pointhistory
+  - accounts_blockrecord
+  - polls_questionreport
+
+사용자의 Service DB 행동을 날짜 단위로 집계.
+
+---
+
+## 4. hackle_user_event
+
+- Grain: Hackle Event 1건
+- 주요 Source Table
+  - hackle_events
+  - bridge_session_user
+
+Hackle Event에 연결 가능한 Service user_id를 결합.
+
+---
+
+## 5. payment_event
+
+- Grain: 결제 성공 또는 실패 Event 1건
+- 주요 Source Table
+  - accounts_paymenthistory
+  - accounts_failpaymenthistory
+  - hackle_properties
+
+결제 성공·실패 기록을 동일한 구조로 통합.
+
+---
+
+## 6. dim_question
+
+- Grain: Question ID 1개
+- 주요 Source Table
+  - polls_question
+
+질문 ID와 질문 내용을 연결하는 Master Mart.

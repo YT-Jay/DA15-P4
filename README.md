@@ -108,3 +108,33 @@ submission/DA15-P4_final.ipynb 하나에 환경 준비부터 전처리 · EDA ·
 SQL 실행 엔진과 MySQL 문법 변환은 실제 코드로 시험한 후 결정 · 아직 DuckDB 등 설치 없음
 마지막에는 새 코랩 실행 환경에서 전체 실행과 원래 마트 대비 결과 비교 필요
 현재 제출 파일은 목차 틀이며 실행이나 제출 가능한 완성본이 아님
+
+
+
+
+========================================================================================================
+
+
+# Codeit High Project - Team 5
+
+Codeit 고급 데이터 분석 프로젝트 5팀의 공동 분석 Repository입니다.
+
+Service DB와 행동 로그를 기반으로 공통 데이터마트를 구축하고, Git/GitHub를 통해 팀 단위로 분석 코드를 관리합니다.
+
+## Data Marts
+
+1. `dim_user`
+2. `bridge_session_user`
+3. `user_daily_behavior`
+4. `hackle_user_event`
+5. `payment_event`
+6. `dim_question`
+
+자세한 Mart 정의는 `docs/mart_spec.md`를 참고합니다.
+
+## Repository Structure
+
+```text
+docs/       데이터마트 및 전처리 기준
+notebooks/  데이터마트 생성 및 검증 Notebook
+sql/        데이터마트 생성에 사용하는 SQL
