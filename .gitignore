@@ -216,3 +216,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Team local data and credentials
+/data/**
+!/data/README.md
+.env
+.env.*
+!.env.example
+.vscode/
+*.sql.gz
+*.sql.zip
+*.dump
+*.bak
+*.pem
+*.key
+*.log
+.DS_Store
+Thumbs.db
