@@ -32,7 +32,6 @@ DA15-P4/
    └─ DA15-P4_final.ipynb
 ```
 
-별도 common 폴더 · setup 문서 · validation 파일은 사용하지 않음
 SQL 담당자가 실제 코드를 추가할 때 sql/마트명/ 아래에 배치
 노트북 앞 번호는 정렬용이며 실행 의존 순서는 아님
 
