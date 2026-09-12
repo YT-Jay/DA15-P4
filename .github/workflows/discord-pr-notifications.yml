@@ -4,15 +4,26 @@ on:
   pull_request_target:
     branches: [main]
     types: [opened, ready_for_review, closed]
+  pull_request_review:
+    types: [submitted]
 
 permissions: {}
 
 jobs:
   notify:
     if: >-
-      (github.event.action == 'opened' && github.event.pull_request.draft == false) ||
-      github.event.action == 'ready_for_review' ||
-      (github.event.action == 'closed' && github.event.pull_request.merged == true)
+      github.event.pull_request.base.ref == 'main' && (
+        (github.event_name == 'pull_request_target' && (
+          (github.event.action == 'opened' && github.event.pull_request.draft == false) ||
+          github.event.action == 'ready_for_review' ||
+          (github.event.action == 'closed' && github.event.pull_request.merged == true)
+        )) ||
+        (github.event_name == 'pull_request_review' &&
+          github.event.action == 'submitted' && github.event.review.state == 'approved' &&
+          github.event.pull_request.state == 'open' && github.event.pull_request.draft == false &&
+          github.event.pull_request.head.repo.id == github.event.repository.id &&
+          github.event.pull_request.user.login != 'dependabot[bot]')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -33,9 +44,18 @@ jobs:
               event = json.load(source)
           pr = event['pull_request']
           action = event['action']
-          merged = action == 'closed' and pr.get('merged') is True
-          requested = (action == 'opened' and not pr.get('draft', False)) or action == 'ready_for_review'
-          if pr['base']['ref'] != 'main' or not (merged or requested):
+          event_name = os.environ['GITHUB_EVENT_NAME']
+          review = event.get('review') or {}
+          merged = event_name == 'pull_request_target' and action == 'closed' and pr.get('merged') is True
+          requested = event_name == 'pull_request_target' and (
+              (action == 'opened' and not pr.get('draft', False)) or action == 'ready_for_review')
+          # Review events from forks and Dependabot do not receive this repository secret.
+          approved = (event_name == 'pull_request_review' and action == 'submitted'
+              and review.get('state') == 'approved' and pr.get('state') == 'open'
+              and not pr.get('draft', False)
+              and (pr['head'].get('repo') or {}).get('id') == event['repository']['id']
+              and pr['user']['login'] != 'dependabot[bot]')
+          if pr['base']['ref'] != 'main' or not (merged or requested or approved):
               print('No notification required.')
               sys.exit(0)
 
@@ -57,16 +77,23 @@ jobs:
           ]
           if merged:
               fields.append({'name': '병합한 사람', 'value': text((pr.get('merged_by') or {}).get('login', '확인 불가')), 'inline': True})
+          if approved:
+              fields.extend([
+                  {'name': '승인한 사람', 'value': text(review['user']['login']), 'inline': True},
+                  {'name': '검토 링크', 'value': '[승인 내용 보기](' + review['html_url'] + ')'},
+                  {'name': '승인한 버전', 'value': text(review['commit_id'][:7])},
+              ])
           fields.append({'name': '병합 방향', 'value': text(pr['head']['ref'] + ' → ' + pr['base']['ref'])})
           payload = {
               'username': 'GitHub 알림',
               'allowed_mentions': {'parse': []},
               'embeds': [{
-                  'title': '✅ main 병합 완료' if merged else '🔔 PR 검토 요청',
+                  'title': '✅ main 병합 완료' if merged else ('✅ PR 검토 승인' if approved else '🔔 PR 검토 요청'),
                   'description': text('#' + str(pr['number']) + ' ' + pr['title'], 4096),
                   'url': pr['html_url'],
-                  'color': 3066993 if merged else 3447003,
+                  'color': 3066993 if merged else (10181046 if approved else 3447003),
                   'fields': fields,
+                  **({'footer': {'text': '개별 검토자의 승인입니다. main에 병합된 상태는 아닙니다.'}} if approved else {}),
               }],
           }
           query = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
