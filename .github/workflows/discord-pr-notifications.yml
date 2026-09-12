@@ -1,0 +1,88 @@
+name: Discord PR notifications
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, ready_for_review, closed]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: >-
+      (github.event.action == 'opened' && github.event.pull_request.draft == false) ||
+      github.event.action == 'ready_for_review' ||
+      (github.event.action == 'closed' && github.event.pull_request.merged == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # Never check out or execute PR code in this privileged event.
+      - name: Send Discord notification
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        shell: python
+        run: |
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          with open(os.environ['GITHUB_EVENT_PATH'], encoding='utf-8') as source:
+              event = json.load(source)
+          pr = event['pull_request']
+          action = event['action']
+          merged = action == 'closed' and pr.get('merged') is True
+          requested = (action == 'opened' and not pr.get('draft', False)) or action == 'ready_for_review'
+          if pr['base']['ref'] != 'main' or not (merged or requested):
+              print('No notification required.')
+              sys.exit(0)
+
+          webhook = os.environ.get('DISCORD_WEBHOOK_URL', '').strip()
+          parsed = urllib.parse.urlsplit(webhook)
+          if (parsed.scheme != 'https' or parsed.hostname != 'discord.com'
+                  or not parsed.path.startswith('/api/webhooks/')
+                  or parsed.username or parsed.password or parsed.fragment):
+              print('Configure DISCORD_WEBHOOK_URL with a Discord webhook URL.', file=sys.stderr)
+              sys.exit(1)
+
+          def text(value, limit=1024):
+              # Keep user-provided text readable and prevent mention formatting.
+              return str(value).replace('@', '@\u200b')[:limit]
+
+          fields = [
+              {'name': '저장소', 'value': text(event['repository']['full_name'])},
+              {'name': 'PR 작성자', 'value': text(pr['user']['login']), 'inline': True},
+          ]
+          if merged:
+              fields.append({'name': '병합한 사람', 'value': text((pr.get('merged_by') or {}).get('login', '확인 불가')), 'inline': True})
+          fields.append({'name': '병합 방향', 'value': text(pr['head']['ref'] + ' → ' + pr['base']['ref'])})
+          payload = {
+              'username': 'GitHub 알림',
+              'allowed_mentions': {'parse': []},
+              'embeds': [{
+                  'title': '✅ main 병합 완료' if merged else '🔔 PR 검토 요청',
+                  'description': text('#' + str(pr['number']) + ' ' + pr['title'], 4096),
+                  'url': pr['html_url'],
+                  'color': 3066993 if merged else 3447003,
+                  'fields': fields,
+              }],
+          }
+          query = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+          query = [(key, value) for key, value in query if key != 'wait'] + [('wait', 'true')]
+          destination = urllib.parse.urlunsplit(parsed._replace(query=urllib.parse.urlencode(query)))
+          request = urllib.request.Request(destination, data=json.dumps(payload).encode('utf-8'),
+              headers={'Content-Type': 'application/json', 'User-Agent': 'DA15-P4-Notifications'}, method='POST')
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  if response.status != 200:
+                      raise RuntimeError('Unexpected response')
+          except urllib.error.HTTPError as error:
+              print('Discord delivery failed (HTTP ' + str(error.code) + ').', file=sys.stderr)
+              sys.exit(1)
+          except Exception:
+              # Never print exception details: they may contain the webhook URL.
+              print('Discord delivery failed. Check the webhook setting and connectivity.', file=sys.stderr)
+              sys.exit(1)
+          print('Discord notification delivered.')
