@@ -1,0 +1,124 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# dim_question\n",
+    "\n",
+    "## 1. 입력과 실행 준비\n",
+    "\n",
+    "| 항목 | 내용 |\n",
+    "|---|---|\n",
+    "| 담당자 | 임채린 |\n",
+    "| 입력 원본 | polls_question.csv |\n",
+    "| 실행 환경 | |\n",
+    "| 결과 파일 | dim_question.csv |"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "polls_question= pd.read_csv(save_dir/\"polls_question.csv\", encoding=\"utf-8-sig\")\n",
+    "polls_question.info()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 2. 전처리와 마트 구축"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 원본 보존 후 질문 마트 생성\n",
+    "dim_question = polls_question.copy()\n",
+    "\n",
+    "\n",
+    "# 1. question_text가 'vote'인 테스트성 질문 삭제\n",
+    "dim_question = (\n",
+    "    dim_question[\n",
+    "        ~dim_question[\"question_text\"]\n",
+    "        .astype(\"string\")\n",
+    "        .str.strip()\n",
+    "        .eq(\"vote\")\n",
+    "    ]\n",
+    "    .reset_index(drop=True)\n",
+    ")\n",
+    "\n",
+    "\n",
+    "# 2. created_at 원본(UTC)은 유지하고 KST 컬럼 추가\n",
+    "dim_question[\"created_at_kst\"] = (\n",
+    "    pd.to_datetime(\n",
+    "        dim_question[\"created_at\"],\n",
+    "        errors=\"coerce\",\n",
+    "        utc=True\n",
+    "    )\n",
+    "    .dt.tz_convert(\"Asia/Seoul\")\n",
+    "    .dt.tz_localize(None)\n",
+    ")\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 3. 핵심 검증"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "dim_question[dim_question['question_text'] == 'vote']"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 4. 검증 결과와 해석"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 3. CSV 파일로 저장\n",
+    "dim_question.to_csv(\n",
+    "    save_dir / \"dim_question.csv\",\n",
+    "    index=False,\n",
+    "    encoding=\"utf-8-sig\"\n",
+    ")\n",
+    "\n",
+    "print(f\"dim_question 최종 행 수: {len(dim_question):,}\")\n",
+    "print(\"저장 완료: dim_question.csv\")"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "base",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python",
+   "version": "3.13.9"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
